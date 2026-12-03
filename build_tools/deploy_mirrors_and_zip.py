@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import zipfile
 import hashlib
@@ -83,4 +84,9 @@ with zipfile.ZipFile(ZIP_PATH, 'r') as zipf:
         assert 'mummy_papa' not in item.lower(), f"Forbidden asset found in zip: {item}"
         assert 'backup' not in item.lower(), f"Forbidden asset found in zip: {item}"
         assert '.git' not in item.lower(), f"Forbidden asset found in zip: {item}"
+        assert '.env' not in item.lower(), f"Forbidden secret file found in zip: {item}"
+        assert 'mentor_server' not in item.lower(), f"Server proxy found in zip: {item}"
+    # Verify zero API keys embedded inside packaged index.html
+    zip_html = zipf.read('index.html').decode('utf-8', errors='ignore')
+    assert not re.search(r'(?:AIzaSy[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,}|GEMINI_API_KEY\s*=\s*[^\s"\']+)', zip_html), "Forbidden API key pattern found in packaged HTML!"
 print("ZIP privacy & security audit: PASSED ✓")

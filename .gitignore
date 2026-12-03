@@ -15,6 +15,7 @@
 # Sensitive files, keys, and environments
 .env
 .env.*
+!.env.example
 *.env
 *.pem
 *.key
